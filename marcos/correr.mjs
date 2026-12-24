@@ -96,6 +96,8 @@ async function principal([paso, ...resto]) {
       estado: antes, norm: leer(join(AQUI, "normalizar.json"), {}), existe: existeEnWeb
     });
     if (r.cambio) escribir(rPartidos, r.web);
+    // Copia de lo publicado, para que el Marcos que conversa lo lea sin tener acceso a los datos de la web.
+    if (!prueba) escribir(join(AQUI, "web.json"), r.web);
     escribir(rEstado, { ...r.estado, ...(pedido?.cuando ? { ultimoPedido: pedido.cuando } : {}), pendientes: antes.pendientes || [], enviados: antes.enviados || [] });
     escribir(rAvisos, r.avisos);
     console.log(`${prueba ? "Prueba" : "Real"}: ${r.web.partidos.length} partidos, ${r.avisos.length} avisos.`);
