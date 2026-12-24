@@ -111,7 +111,7 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     p.oculto = true;
     mem.ocultos[p.id] = "mariano";
     mem.esperando[p.id] = new Date(ahora.getTime() + MINUTOS_OCULTO * 60000).toISOString();
-    aviso("privado", `🚫 <b>Oculté ${nombre(p)} por un rato</b>\n> Sacarlo es tarea de Chiqui: pedíselo\n> Si en ${MINUTOS_OCULTO} minutos no lo saca, vuelve a verse y te aviso`);
+    aviso("privado", `🚫 <b>Oculté ${nombre(p)} por un rato</b>\n> <b>Esta orden se la tenés que dar a Chiqui</b>\n> Copiá y mandale: <code>Sacá el partido ${nombre(p)}</code>\n> Si en ${MINUTOS_OCULTO} minutos Chiqui no lo saca, vuelve a verse y te aviso`);
     aviso("christian", paraChristian(`oculté ${nombre(p)}`, "Poné el stock en 0"));
   }
 
@@ -151,7 +151,7 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     if (mem.esperando[p.id]) {
       if (ahora < new Date(mem.esperando[p.id])) continue; // oculto a pedido, todavía esperando a Chiqui
       delete p.oculto; olvidar(p.id);
-      aviso("privado", `↩️ <b>${nombre(p)} volvió a verse en la web: no recibí la orden de Chiqui</b>\n> Para sacarlo, pedíselo a Chiqui`);
+      aviso("privado", `↩️ <b>${nombre(p)} volvió a verse en la web: no recibí la orden de Chiqui</b>\n> <b>Para sacarlo, la orden se la tenés que dar a Chiqui</b>\n> Copiá y mandale: <code>Sacá el partido ${nombre(p)}</code>`);
       aviso("christian", paraChristian(`${nombre(p)} vuelve a verse`, "Restaurá el stock"));
     }
 

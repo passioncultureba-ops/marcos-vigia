@@ -136,6 +136,7 @@ test("sacar a pedido: vuelve a los 10 minutos si Chiqui no lo sacó", async () =
   const despues = await correr([chiqui()], o.web.partidos, o.estado, { ahora: new Date(AHORA.getTime() + 11 * 60000) });
   assert.equal(despues.web.partidos[0].oculto, undefined);
   assert.match(textos(despues, "privado"), /volvió a verse en la web: no recibí la orden de Chiqui/);
+  assert.match(textos(despues, "privado"), /se la tenés que dar a Chiqui.*\n.*<code>Sacá el partido /);
 });
 
 test("sacar a pedido y Chiqui lo saca: queda oculto sin preguntar", async () => {
