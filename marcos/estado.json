@@ -2,7 +2,7 @@
   "ocultos": {},
   "esperando": {},
   "faltantes": {
-    "boca-palmeiras-2027-02-18": "el escudo de Palmeiras (palmeiras.png); la foto de Estadio Alberto José Armando (estadio-alberto-jose-armando-boca-juniors.webp)"
+    "boca-palmeiras-2027-02-18": "la foto de Estadio Alberto José Armando (estadio-alberto-jose-armando-boca-juniors.webp)"
   },
   "ultimoPedido": "2026-12-24T03:45:13.125Z",
   "pendientes": [],
@@ -31,6 +31,11 @@
       "cuando": "2026-12-24T10:08:47.112Z",
       "para": "christian",
       "texto": "📢 Christian, publiqué los recorridos\nNecesito precio y stock"
+    },
+    {
+      "cuando": "2026-12-24T13:20:54.492Z",
+      "para": "privado",
+      "texto": "🔎 No publiqué Boca - Palmeiras\nFalta la foto de Estadio Alberto José Armando (estadio-alberto-jose-armando-boca-juniors.webp)"
     }
   ],
   "museos": {
