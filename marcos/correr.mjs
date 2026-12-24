@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { repasar } from "./repaso.mjs";
+import { repasarMuseos, aTexto } from "./museos.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 // El diseño de los mensajes es el de Chiqui: se usa su mismo archivo (solo se lee), así los dos salen iguales.
@@ -90,17 +91,30 @@ async function principal([paso, ...resto]) {
     const antes = leer(rEstado, {});
     const web = prueba ? leer(rPartidos, { partidos: [] }) : JSON.parse(readFileSync(rPartidos, "utf8"));
     const pedido = leer(join(AQUI, "pedidos.json"), null);
+    const libreta = JSON.parse(readFileSync(opcion("libreta"), "utf8"));
     const r = await repasar({
-      libreta: JSON.parse(readFileSync(opcion("libreta"), "utf8")),
+      libreta,
       web, ocultar: pedidoNuevo(pedido, antes, web),
       estado: antes, norm: leer(join(AQUI, "normalizar.json"), {}), existe: existeEnWeb
     });
     if (r.cambio) escribir(rPartidos, r.web);
+    // Los recorridos, con los partidos ya al día. En prueba se parte de una copia de los de la web.
+    const rRecorridos = join(prueba ? base : opcion("datos"), "recorridos.json");
+    const m = repasarMuseos({
+      libreta, partidos: r.web.partidos, esperando: r.estado.esperando, estado: antes.museos || {},
+      recorridos: leer(rRecorridos, leer(join(opcion("datos"), "recorridos.json"), { museos: [] }))
+    });
+    if (m.cambio) {
+      mkdirSync(dirname(rRecorridos), { recursive: true });
+      writeFileSync(rRecorridos, aTexto(m.recorridos));
+    }
+    if (!prueba) writeFileSync(join(AQUI, "museos.json"), aTexto(m.recorridos));
     // Copia de lo publicado, para que el Marcos que conversa lo lea sin tener acceso a los datos de la web.
     if (!prueba) escribir(join(AQUI, "web.json"), r.web);
-    escribir(rEstado, { ...r.estado, ...(pedido?.cuando ? { ultimoPedido: pedido.cuando } : {}), pendientes: antes.pendientes || [], enviados: antes.enviados || [] });
-    escribir(rAvisos, r.avisos);
-    console.log(`${prueba ? "Prueba" : "Real"}: ${r.web.partidos.length} partidos, ${r.avisos.length} avisos.`);
+    escribir(rEstado, { ...r.estado, ...(pedido?.cuando ? { ultimoPedido: pedido.cuando } : {}), pendientes: antes.pendientes || [], enviados: antes.enviados || [], museos: m.estado });
+    const avisos = [...r.avisos, ...m.avisos];
+    escribir(rAvisos, avisos);
+    console.log(`${prueba ? "Prueba" : "Real"}: ${r.web.partidos.length} partidos, ${m.recorridos.museos.reduce((n, x) => n + (x.salidas?.length || 0), 0)} visitas, ${avisos.length} avisos.`);
   } else if (paso === "mandar") {
     const estado = leer(rEstado, {});
     const avisos = [...(estado.pendientes || []), ...leer(rAvisos, [])];

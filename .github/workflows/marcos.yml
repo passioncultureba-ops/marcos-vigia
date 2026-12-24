@@ -42,11 +42,11 @@ jobs:
         if: env.MARCOS_PRUEBA == 'no'
         working-directory: datos
         run: |
-          if [ -n "$(git status --porcelain partidos.json)" ]; then
+          if [ -n "$(git status --porcelain partidos.json recorridos.json)" ]; then
             git config user.name "marcos"
             git config user.email "marcos@users.noreply.github.com"
-            git add partidos.json
-            git commit -m "marcos: partidos"
+            git add partidos.json recorridos.json
+            git commit -m "marcos: partidos y recorridos"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
