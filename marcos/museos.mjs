@@ -1,10 +1,10 @@
 // Repaso de los recorridos: arma las visitas de la web con los horarios que Chiqui anota en su libreta. Sin IA.
-// Reglas de Mariano (../Marcos_Manual_Nuevo_Borrador.md): desde mañana y 60 días para adelante; un recorrido por hora,
-// el último una hora antes del cierre y nunca después de las 17; sin visitas los días con un partido publicado
-// (un partido todavía sin día no saca nada); sin precio ni stock de Christian, todo en «Solicitar».
+// Reglas de Mariano (../Marcos_Manual_Nuevo_Borrador.md): desde mañana y hasta un año para adelante, como los vuelos;
+// un recorrido por hora, el último una hora antes del cierre y nunca después de las 17; sin visitas los días con un
+// partido publicado; si el partido todavía no tiene día (un finde), las visitas de esos días quedan como «tentativo»;
+// sin precio ni stock de Christian, todo en «Solicitar».
 import { hoyArgentina } from "./repaso.mjs";
 
-export const DIAS_ADELANTE = 60;
 export const ULTIMA_HORA = 17 * 60;
 // El número con que la web conoce a cada lugar (Villa Fiorito es el 100).
 export const IDS = { "museo-boca-juniors": 0, "museo-river-plate": 1, "museo-argentinos-juniors": 2, "la-casa-de-d10s": 3, "villa-fiorito": 100 };
@@ -13,6 +13,8 @@ const DIA = 86400000;
 const CLAVES = ["dom", "lun", "mar", "mie", "jue", "vie", "sab"];
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const sumarDias = (f, n) => new Date(Date.parse(f + "T00:00:00Z") + n * DIA).toISOString().slice(0, 10);
+// El mismo día del año que viene.
+const unAnio = (f) => { const d = new Date(f + "T00:00:00Z"); d.setUTCFullYear(d.getUTCFullYear() + 1); return d.toISOString().slice(0, 10); };
 const diaDe = (f) => new Date(f + "T00:00:00Z").getUTCDay();
 const dia = (f) => `${DIAS[diaDe(f)]} ${Number(f.slice(8))}/${Number(f.slice(5, 7))}`;
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -32,6 +34,13 @@ export function diasConPartido(partidos, esperando = {}) {
   return new Set((partidos || []).filter((p) => !p.desde && (!p.oculto || esperando[p.id])).map((p) => p.exactDate || p.iso));
 }
 
+// Los días de un partido que todavía no tiene día: ahí las visitas pueden cambiar.
+export function diasTentativos(partidos, esperando = {}) {
+  const dias = new Set();
+  for (const p of partidos || []) if (p.desde && (!p.oculto || esperando[p.id])) for (let f = p.desde; f <= p.hasta; f = sumarDias(f, 1)) dias.add(f);
+  return dias;
+}
+
 function horarioDelDia(m, fecha) {
   // Un cierre gana siempre; sin fecha de vuelta, sigue cerrado.
   if ((m.cierres || []).some((c) => fecha >= c.desde && (!c.hasta || fecha <= c.hasta))) return null;
@@ -44,9 +53,10 @@ export function repasarMuseos({ libreta, recorridos, partidos, esperando = {}, e
   // Sin la lista de Chiqui no se toca nada.
   if (!Array.isArray(libreta?.museos) || !libreta.museos.length) return { recorridos, estado, avisos: [], cambio: false };
 
-  const hoy = hoyArgentina(ahora), hasta = sumarDias(hoy, DIAS_ADELANTE);
-  const ocupados = diasConPartido(partidos, esperando);
-  const fechas = Array.from({ length: DIAS_ADELANTE }, (_, i) => sumarDias(hoy, i + 1));
+  const hoy = hoyArgentina(ahora), hasta = unAnio(hoy);
+  const ocupados = diasConPartido(partidos, esperando), tentativos = diasTentativos(partidos, esperando);
+  const fechas = [];
+  for (let f = sumarDias(hoy, 1); f <= hasta; f = sumarDias(f, 1)) fechas.push(f);
   const mem = { hasta, nuevos: [...(estado.nuevos || [])] };
   const avisos = [], museos = recorridos.museos.map((x) => ({ ...x }));
   const nombres = new Map();
@@ -66,7 +76,7 @@ export function repasarMuseos({ libreta, recorridos, partidos, esperando = {}, e
     const antes = new Map((entrada.salidas || []).map((s) => [s.fecha + "T" + s.hora, s.avail]));
     entrada.salidas = fechas.filter((f) => !ocupados.has(f)).flatMap((f) => {
       const rango = horarioDelDia(m, f);
-      return rango ? horas(rango).map((hora) => ({ fecha: f, hora, avail: antes.get(f + "T" + hora) || [0, 0, 0] })) : [];
+      return rango ? horas(rango).map((hora) => ({ fecha: f, hora, avail: antes.get(f + "T" + hora) || [0, 0, 0], ...(tentativos.has(f) ? { tentativo: true } : {}) })) : [];
     });
     entrada.activo = entrada.salidas.length > 0;
   }
@@ -76,7 +86,7 @@ export function repasarMuseos({ libreta, recorridos, partidos, esperando = {}, e
   const conVisitas = museos.filter((x) => x.salidas?.length);
   if (!estado.hasta) { // primera vez
     if (conVisitas.length) {
-      avisos.push({ para: "grupo", texto: `✅ <b>Publiqué los recorridos</b> <sub>(En «Solicitar»)</sub>\n> <b>${conVisitas.length} lugares</b> · hasta el ${dia(hasta)}\n> Sin visitas los días de partido` });
+      avisos.push({ para: "grupo", texto: `✅ <b>Publiqué los recorridos</b> <sub>(En «Solicitar»)</sub>\n> <b>${conVisitas.length} lugares</b> · hasta el ${dia(hasta)}/${hasta.slice(0, 4)}\n> Sin visitas los días de partido` });
       avisos.push({ para: "christian", texto: `📢 <b>Christian, publiqué los recorridos</b>\n> Necesito precio y stock` });
     }
   } else {
@@ -104,5 +114,5 @@ export function repasarMuseos({ libreta, recorridos, partidos, esperando = {}, e
 }
 
 // Cada salida en un renglón: si no, el archivo queda enorme.
-export const aTexto = (r) => JSON.stringify(r, null, 1).replace(/\{\s+"fecha": "([^"]+)",\s+"hora": "([^"]+)",\s+"avail": \[\s+([\d,\s]+?)\s+\]\s+\}/g,
-  (_, f, h, a) => `{"fecha":"${f}","hora":"${h}","avail":[${a.replace(/\s+/g, "")}]}`) + "\n";
+export const aTexto = (r) => JSON.stringify(r, null, 1).replace(/\{\s+"fecha": "([^"]+)",\s+"hora": "([^"]+)",\s+"avail": \[\s+([\d,\s]+?)\s+\](,\s+"tentativo": true)?\s+\}/g,
+  (_, f, h, a, t) => `{"fecha":"${f}","hora":"${h}","avail":[${a.replace(/\s+/g, "")}]${t ? ',"tentativo":true' : ""}}`) + "\n";

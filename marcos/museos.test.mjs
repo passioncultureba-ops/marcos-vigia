@@ -19,13 +19,16 @@ test("un recorrido por hora; el último, una hora antes del cierre y nunca despu
   assert.deepEqual(horas(["10:00", "10:00"]), ["10:00"]);
 });
 
-test("publica desde mañana y 60 días, en Solicitar, y avisa una vez", () => {
+test("publica desde mañana y hasta un año, en Solicitar, y avisa una vez", () => {
   const r = correr([boca()]);
   const m = r.recorridos.museos[0];
   assert.equal(m.activo, true);
   assert.equal(m.foto, "/x.jpg");
   assert.equal(m.salidas[0].fecha, "2027-01-11");
-  assert.equal(m.salidas.at(-1).fecha, "2027-03-11");
+  assert.equal(m.salidas.at(-1).fecha, "2028-01-10");
+  const manana = repasarMuseos({ libreta: { museos: [boca()] }, recorridos: r.recorridos, partidos: [], estado: r.estado, ahora: new Date("2027-01-11T15:00:00Z") });
+  assert.equal(manana.recorridos.museos[0].salidas.at(-1).fecha, "2028-01-11"); // se corre solo
+  assert.equal(manana.avisos.length, 0);
   assert.deepEqual(m.salidas[0].avail, [0, 0, 0]);
   assert.equal(r.avisos.length, 2);
   const otra = correr([boca()], r.recorridos, [], r.estado);
@@ -35,7 +38,13 @@ test("publica desde mañana y 60 días, en Solicitar, y avisa una vez", () => {
 
 test("el día de partido no hay visitas; uno sin día no saca nada", () => {
   assert.deepEqual(del(correr([boca()], vacio(), [partido]), 0, "2027-01-20"), []);
-  assert.equal(del(correr([boca()], vacio(), [{ id: "p", iso: "2027-01-25", desde: "2027-01-22", hasta: "2027-01-25" }]), 0, "2027-01-23").length, 8);
+  const finde = correr([boca()], vacio(), [{ id: "p", iso: "2027-01-25", desde: "2027-01-22", hasta: "2027-01-25" }]).recorridos;
+  const del23 = finde.museos[0].salidas.filter((s) => s.fecha === "2027-01-23");
+  assert.equal(del23.length, 8);
+  assert.ok(del23.every((s) => s.tentativo === true));
+  assert.ok(finde.museos[0].salidas.filter((s) => s.fecha === "2027-01-26").every((s) => !s.tentativo));
+  assert.deepEqual(JSON.parse(aTexto(finde)), finde);
+  assert.match(aTexto(finde), /"avail":\[0,0,0\],"tentativo":true\}/);
 });
 
 test("aparece un partido: saca las visitas y avisa; si se suspende, vuelven", () => {
