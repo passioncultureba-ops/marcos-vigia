@@ -1,0 +1,40 @@
+{
+  "ocultos": {},
+  "esperando": {},
+  "faltantes": {
+    "boca-palmeiras-2027-02-18": "el escudo de Palmeiras (palmeiras.png); la foto de Estadio Alberto José Armando (estadio-alberto-jose-armando-boca-juniors.webp)"
+  },
+  "ultimoPedido": "2026-12-24T03:45:13.125Z",
+  "pendientes": [],
+  "enviados": [
+    {
+      "cuando": "2026-12-24T10:08:47.112Z",
+      "para": "privado",
+      "texto": "🔎 No publiqué Boca - Palmeiras\nFalta el escudo de Palmeiras (palmeiras.png); la foto de Estadio Alberto José Armando (estadio-alberto-jose-armando-boca-juniors.webp)"
+    },
+    {
+      "cuando": "2026-12-24T10:08:47.112Z",
+      "para": "grupo",
+      "texto": "✅ Publiqué Vélez Sarsfield - Independiente Rivadavia (En «Solicitar»)\nFinde 29/1 al 1/2 · a programar\nJose Amalfitani"
+    },
+    {
+      "cuando": "2026-12-24T10:08:47.112Z",
+      "para": "christian",
+      "texto": "📢 Christian, publiqué Vélez Sarsfield - Independiente Rivadavia\nNecesito precio y stock"
+    },
+    {
+      "cuando": "2026-12-24T10:08:47.112Z",
+      "para": "grupo",
+      "texto": "✅ Publiqué los recorridos (En «Solicitar»)\n5 lugares · hasta el Vie 24/12/2027\nSin visitas los días de partido"
+    },
+    {
+      "cuando": "2026-12-24T10:08:47.112Z",
+      "para": "christian",
+      "texto": "📢 Christian, publiqué los recorridos\nNecesito precio y stock"
+    }
+  ],
+  "museos": {
+    "hasta": "2027-12-24",
+    "nuevos": []
+  }
+}
