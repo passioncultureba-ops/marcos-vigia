@@ -2,7 +2,7 @@
   "partidos": [
     {
       "id": "velez-ind-rivadavia-2027-01-31",
-      "iso": "2027-01-31",
+      "iso": "2027-02-01",
       "confirmed": false,
       "home": "Vélez Sarsfield",
       "away": "Independiente Rivadavia",
@@ -22,8 +22,10 @@
           "popular": 0
         }
       ],
-      "host_sector": null
+      "host_sector": null,
+      "desde": "2027-01-29",
+      "hasta": "2027-02-01"
     }
   ],
-  "actualizado": "2026-12-24T01:52Z"
+  "actualizado": "2026-12-24T02:52Z"
 }
