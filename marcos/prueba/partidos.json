@@ -1,0 +1,29 @@
+{
+  "partidos": [
+    {
+      "id": "velez-ind-rivadavia-2027-01-31",
+      "iso": "2027-01-31",
+      "confirmed": false,
+      "home": "Vélez Sarsfield",
+      "away": "Independiente Rivadavia",
+      "stadium": "Jose Amalfitani",
+      "club_estadio": "Vélez Sarsfield",
+      "avail": [
+        {
+          "seats": 0,
+          "popular": 0
+        },
+        {
+          "seats": 0,
+          "popular": 0
+        },
+        {
+          "seats": 0,
+          "popular": 0
+        }
+      ],
+      "host_sector": null
+    }
+  ],
+  "actualizado": "2026-12-24T01:52Z"
+}
