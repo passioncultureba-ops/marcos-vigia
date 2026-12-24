@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-24T10:08Z",
+  "actualizado": "2026-12-24T13:50Z",
   "partidos": [
     {
       "id": "velez-ind-rivadavia-2027-01-31",
@@ -11,6 +11,30 @@
       "desde": "2027-01-29",
       "hasta": "2027-02-01",
       "club_estadio": "Vélez Sarsfield",
+      "avail": [
+        {
+          "seats": 0,
+          "popular": 0
+        },
+        {
+          "seats": 0,
+          "popular": 0
+        },
+        {
+          "seats": 0,
+          "popular": 0
+        }
+      ],
+      "host_sector": null
+    },
+    {
+      "id": "boca-palmeiras-2027-02-18",
+      "iso": "2027-02-18",
+      "confirmed": false,
+      "home": "Boca Juniors",
+      "away": "Palmeiras",
+      "stadium": "Estadio Alberto José Armando",
+      "club_estadio": "Boca Juniors",
       "avail": [
         {
           "seats": 0,

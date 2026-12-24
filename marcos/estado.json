@@ -1,9 +1,7 @@
 {
   "ocultos": {},
   "esperando": {},
-  "faltantes": {
-    "boca-palmeiras-2027-02-18": "la foto de Estadio Alberto José Armando (estadio-alberto-jose-armando-boca-juniors.webp)"
-  },
+  "faltantes": {},
   "ultimoPedido": "2026-12-24T03:45:13.125Z",
   "pendientes": [],
   "enviados": [
@@ -36,11 +34,28 @@
       "cuando": "2026-12-24T13:20:54.492Z",
       "para": "privado",
       "texto": "🔎 No publiqué Boca - Palmeiras\nFalta la foto de Estadio Alberto José Armando (estadio-alberto-jose-armando-boca-juniors.webp)"
+    },
+    {
+      "cuando": "2026-12-24T13:50:58.498Z",
+      "para": "grupo",
+      "texto": "✅ Publiqué Boca Juniors - Palmeiras (En «Solicitar»)\nJue 18/2 · hora a confirmar\nEstadio Alberto José Armando"
+    },
+    {
+      "cuando": "2026-12-24T13:50:58.498Z",
+      "para": "christian",
+      "texto": "📢 Christian, publiqué Boca Juniors - Palmeiras\nNecesito precio y stock"
+    },
+    {
+      "cuando": "2026-12-24T13:50:58.498Z",
+      "para": "grupo",
+      "texto": "🏛️ Cambié las visitas de los recorridos\nSaqué las del Jue 18/2: hay partido"
     }
   ],
   "museos": {
     "hasta": "2027-12-24",
     "nuevos": [],
-    "ocupados": []
+    "ocupados": [
+      "2027-02-18"
+    ]
   }
 }
