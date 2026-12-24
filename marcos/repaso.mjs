@@ -22,6 +22,11 @@ export const hoyArgentina = (ahora) => new Date(ahora.getTime() - 3 * 3600 * 100
 export const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const sinParentesis = (s) => String(s || "").replace(/\s*\([^)]*\)/g, "").trim();
 const equipoWeb = (norm, n) => norm.equipos?.[n] || n;
+// Los avisos van en la escritura de Chiqui (título y recuadro «> »): los datos se escapan para no romperla.
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const dm = (f) => `${Number(f.slice(8))}/${Number(f.slice(5, 7))}`;
+const dia = (f) => `${DIAS[new Date(f + "T00:00:00Z").getUTCDay()]} ${dm(f)}`;
 
 // Lo que la libreta dice de un partido, en el formato de la web. null = no se puede mostrar (la web exige una fecha).
 export function comoEnLaWeb(c, norm) {
@@ -73,14 +78,14 @@ export async function queFalta(c, p, norm, existe, pedidos = []) {
 
 const CAMPOS = ["iso", "confirmed", "exactDate", "exactTime", "desde", "hasta", "home", "away", "stadium", "club_estadio"];
 const SE_AVISAN = ["iso", "confirmed", "exactDate", "exactTime", "desde", "hasta", "home", "away", "stadium"];
-const nombre = (p) => `${p.home} vs ${p.away}`;
+const nombre = (p) => `${esc(p.home)} - ${esc(p.away)}`;
 export function cuando(p) {
-  const dm = (f) => `${Number(f.slice(8))}/${Number(f.slice(5, 7))}`;
-  if (p.desde) return `finde del ${dm(p.desde)} al ${dm(p.hasta)}, a programar`;
-  if (!p.exactDate) return `${dm(p.iso)}, hora a programar`;
-  return `${dm(p.exactDate)} ${p.exactTime}${p.confirmed ? "" : " (tentativo)"}`;
+  if (p.desde) return `Finde ${dm(p.desde)} al ${dm(p.hasta)} · a programar`;
+  if (!p.exactDate) return `${dia(p.iso)} · hora a confirmar`;
+  return `${dia(p.exactDate)} · ${p.exactTime}${p.confirmed ? "" : " (tentativo)"}`;
 }
-const describir = (p) => `${cuando(p)}${p.stadium ? ", " + p.stadium : ""}`;
+const describir = (p) => `${cuando(p)}${p.stadium ? " · " + esc(p.stadium) : ""}`;
+const paraChristian = (titulo, pedido) => `📢 <b>Christian, ${titulo}</b>\n> ${pedido}`;
 
 // El corazón: no toca archivos ni internet. Devuelve los datos nuevos, la memoria nueva y los avisos.
 export async function repasar({ libreta, web, estado = {}, norm, existe, ahora = new Date(), ocultar = null }) {
@@ -106,8 +111,8 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     p.oculto = true;
     mem.ocultos[p.id] = "mariano";
     mem.esperando[p.id] = new Date(ahora.getTime() + MINUTOS_OCULTO * 60000).toISOString();
-    aviso("privado", `Oculté ${nombre(p)}, solo por un rato: sacarlo es tarea de Chiqui, pedíselo. Si en ${MINUTOS_OCULTO} minutos no lo saca, vuelve a verse y te aviso.`);
-    aviso("christian", `Oculté ${nombre(p)} en la web: stock en 0.`);
+    aviso("privado", `🚫 <b>Oculté ${nombre(p)} por un rato</b>\n> Sacarlo es tarea de Chiqui: pedíselo\n> Si en ${MINUTOS_OCULTO} minutos no lo saca, vuelve a verse y te aviso`);
+    aviso("christian", paraChristian(`oculté ${nombre(p)}`, "Poné el stock en 0"));
   }
 
   const quedan = [];
@@ -116,7 +121,7 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     const suspendido = c?.estado === "suspendido" || (!c && mem.ocultos[p.id] === "suspendido");
     // Terminado: al día siguiente sale de la web (un suspendido no cuenta). Si Chiqui ya lo pasó a otra fecha, no terminó.
     const enLibreta = c ? comoEnLaWeb(c, norm) : null;
-    if (!suspendido && termino(p) && (!c || (esFecha(c.fecha) && termino(enLibreta)))) { borrados.push(nombre(p)); olvidar(p.id); continue; }
+    if (!suspendido && termino(p) && (!c || (esFecha(c.fecha) && termino(enLibreta)))) { borrados.push(`> ${nombre(p)} · ${dia(p.iso)}`); olvidar(p.id); continue; }
     quedan.push(p);
 
     if (!c) { // Ya no está en la libreta (o perdió el OK).
@@ -125,8 +130,8 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
         p.oculto = true;
         mem.ocultos[p.id] = "fuera";
         if (descartados.has(p.id)) {
-          aviso("grupo", `Descartado: oculté ${nombre(p)}.`);
-          aviso("christian", `Descartado ${nombre(p)}: stock en 0.`);
+          aviso("grupo", `🚫 <b>Oculté ${nombre(p)}</b> <sub>(Descartado)</sub>`);
+          aviso("christian", paraChristian(`se descartó ${nombre(p)}`, "Poné el stock en 0"));
         } else fuera.push(p);
       }
       continue;
@@ -135,8 +140,8 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     if (suspendido) {
       if (p.oculto !== true) {
         p.oculto = true;
-        aviso("grupo", `Suspendido: oculté ${nombre(p)} (${describir(p)}).`);
-        aviso("christian", `Suspendido ${nombre(p)}: stock en 0.`);
+        aviso("grupo", `🚫 <b>Se suspendió ${nombre(p)}: lo oculté</b>\n> Era: <s>${describir(p)}</s>`);
+        aviso("christian", paraChristian(`se suspendió ${nombre(p)}`, "Poné el stock en 0"));
       }
       mem.ocultos[p.id] = "suspendido";
       delete mem.esperando[p.id];
@@ -146,16 +151,16 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     if (mem.esperando[p.id]) {
       if (ahora < new Date(mem.esperando[p.id])) continue; // oculto a pedido, todavía esperando a Chiqui
       delete p.oculto; olvidar(p.id);
-      aviso("privado", `${nombre(p)} volvió a verse en la web: no recibí la orden de Chiqui. Para sacarlo, pedíselo a Chiqui.`);
-      aviso("christian", `${nombre(p)} vuelve a verse en la web: restaurá el stock.`);
+      aviso("privado", `↩️ <b>${nombre(p)} volvió a verse en la web: no recibí la orden de Chiqui</b>\n> Para sacarlo, pedíselo a Chiqui`);
+      aviso("christian", paraChristian(`${nombre(p)} vuelve a verse`, "Restaurá el stock"));
     }
 
     const nuevo = enLibreta;
     if (!nuevo || !nuevo.home || !nuevo.away) { // Se quedó sin fecha o sin equipos: no se deja a la vista el dato viejo.
       if (p.oculto !== true) {
         p.oculto = true;
-        aviso("privado", `Oculté ${nombre(p)}: la libreta ya no tiene su fecha o sus equipos.`);
-        aviso("christian", `Oculté ${nombre(p)} en la web: stock en 0.`);
+        aviso("privado", `🚫 <b>Oculté ${nombre(p)}</b>\n> La libreta ya no tiene su fecha o sus equipos`);
+        aviso("christian", paraChristian(`oculté ${nombre(p)}`, "Poné el stock en 0"));
       }
       mem.ocultos[p.id] = "sin_datos";
       continue;
@@ -173,16 +178,16 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
           if (frenados.includes(k)) continue;
           if (nuevo[k] === undefined) delete p[k]; else p[k] = nuevo[k];
         }
-        if (avisar) aviso("grupo", `Actualicé ${nombre(p)}. Antes: ${nombreAntes}, ${antes}. Ahora: ${describir(p)}.`);
-        if (falta.length && mem.faltantes[p.id] !== falta.join("; ")) aviso("privado", `No pude actualizar todo ${nombre(p)}: falta ${falta.join("; ")}.`, pedidos);
+        if (avisar) aviso("grupo", `🔄 <b>Actualicé ${nombre(p)}</b>\n> Antes: <s>${nombreAntes === nombre(p) ? "" : nombreAntes + " · "}${antes}</s>\n> Ahora: <b>${describir(p)}</b>`);
+        if (falta.length && mem.faltantes[p.id] !== falta.join("; ")) aviso("privado", `🔎 <b>No pude actualizar todo ${nombre(p)}</b>\n> Falta ${esc(falta.join("; "))}`, pedidos);
         if (falta.length) mem.faltantes[p.id] = falta.join("; "); else delete mem.faltantes[p.id];
       }
     }
 
     if (p.oculto === true && mem.ocultos[p.id]) { // volvió a la libreta o se reprogramó
       delete p.oculto; delete mem.ocultos[p.id];
-      aviso("grupo", `Vuelve a verse ${nombre(p)} (${describir(p)}).`);
-      aviso("christian", `${nombre(p)} vuelve a verse en la web: restaurá el stock.`);
+      aviso("grupo", `✅ <b>Vuelve a verse ${nombre(p)}</b>\n> <b>${describir(p)}</b>`);
+      aviso("christian", paraChristian(`${nombre(p)} vuelve a verse`, "Restaurá el stock"));
     }
   }
 
@@ -198,7 +203,7 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     else falta = await queFalta(c, p, norm, existe, pedidos);
     if (falta.length) {
       const t = falta.join("; ");
-      if (mem.faltantes[c.id] !== t) aviso("privado", `No publiqué ${c.local || "?"} vs ${c.visitante || "?"}: falta ${t}.`, pedidos);
+      if (mem.faltantes[c.id] !== t) aviso("privado", `🔎 <b>No publiqué ${esc(c.local || "?")} - ${esc(c.visitante || "?")}</b>\n> Falta ${esc(t)}`, pedidos);
       mem.faltantes[c.id] = t;
       continue;
     }
@@ -206,15 +211,15 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     p.avail = [0, 1, 2].map(() => ({ seats: 0, popular: 0 })); // sin datos de Christian: todo en «Solicitar»
     p.host_sector = null;
     quedan.push(p);
-    aviso("grupo", `Publiqué ${nombre(p)}: ${describir(p)}. En «Solicitar».`);
-    aviso("christian", `Publiqué ${nombre(p)} (${p.id}). Necesito precio y stock.`);
+    aviso("grupo", `✅ <b>Publiqué ${nombre(p)}</b> <sub>(En «Solicitar»)</sub>\n> <b>${cuando(p)}</b>${p.stadium ? "\n> " + esc(p.stadium) : ""}`);
+    aviso("christian", paraChristian(`publiqué ${nombre(p)}`, "Necesito precio y stock"));
   }
 
   if (fuera.length) {
-    aviso("privado", `Ya no está en la libreta y lo oculté: ${fuera.map(nombre).join(", ")}. ¿Fue a propósito? Si no, pedile a Chiqui que lo vuelva a anotar.`);
-    aviso("christian", `Oculté en la web: ${fuera.map(nombre).join(", ")}. Stock en 0.`);
+    aviso("privado", `❓ <b>Oculté ${fuera.map(nombre).join(", ")}: ya no está en la libreta</b>\n> ¿Fue a propósito?\n> Si no, pedile a Chiqui que lo vuelva a anotar`);
+    aviso("christian", paraChristian(`oculté ${fuera.map(nombre).join(", ")}`, "Poné el stock en 0"));
   }
-  if (borrados.length) aviso("grupo", `Saqué de la web los partidos ya jugados: ${borrados.join(", ")}.`);
+  if (borrados.length) aviso("grupo", `☑️ <b>Saqué de la web los partidos ya jugados</b>\n${(borrados.length > 3 ? borrados.map((b) => ">" + b) : borrados).join("\n")}`);
 
   const cambio = JSON.stringify(quedan) !== JSON.stringify(web.partidos);
   return {

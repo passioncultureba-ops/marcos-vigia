@@ -10,19 +10,25 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { repasar } from "./repaso.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-const escapar = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// El diseño de los mensajes es el de Chiqui: se usa su mismo archivo (solo se lee), así los dos salen iguales.
+export function disenoDeChiqui(carpeta = process.env.CHIQUI_DIR || join(AQUI, "..", "chiqui")) {
+  try { return createRequire(import.meta.url)(join(carpeta, "puente", "lib", "diseno.js")); } catch { return null; }
+}
 
+// El aviso en la escritura de Chiqui («> » es el recuadro).
 export function armarMensaje(a, prueba) {
   const partes = [];
-  if (prueba) partes.push("🧪 Prueba: no publiqué nada en la web.");
-  if (a.para === "christian") partes.push("<b>Christian</b>");
-  partes.push(escapar(a.texto));
-  for (const frase of a.copiar || []) partes.push(`<code>${escapar(frase)}</code>`); // en Telegram se copia con un toque
+  if (prueba) partes.push("🧪 <b>Prueba</b> <sub>(No publiqué nada en la web)</sub>", "");
+  partes.push(a.texto);
+  if (a.copiar?.length) partes.push("", "> Tocá para copiar y pedíselo a Claude:", ...a.copiar.map((f) => `> <code>${f.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</code>`));
   return partes.join("\n");
 }
+
+export const sinDiseno = (t) => t.replace(/^> ?/gm, "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 export const destinos = (para, env) => (para === "privado"
   ? String(env.MARCOS_CHATS_PRIVADOS || "").split(",")
@@ -39,19 +45,22 @@ export async function mandar(avisos, env, prueba, enviar) {
   return pendientes;
 }
 
-async function porTelegram(chat, text) {
-  for (let intento = 0; intento < 2; intento++) {
+async function porTelegram(chat, escrito) {
+  const d = disenoDeChiqui();
+  const api = async (metodo, cuerpo) => {
     try {
-      const r = await fetch(`https://api.telegram.org/bot${process.env.MARCOS_BOT_TOKEN}/sendMessage`, {
+      const r = await fetch(`https://api.telegram.org/bot${process.env.MARCOS_BOT_TOKEN}/${metodo}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true }),
-        signal: AbortSignal.timeout(10000)
+        body: JSON.stringify({ chat_id: chat, ...cuerpo }), signal: AbortSignal.timeout(10000)
       });
-      if (r.ok) return true;
-      console.log("Telegram respondió " + r.status);
-    } catch { console.log("No se pudo hablar con Telegram"); } // sin el detalle: la dirección lleva la clave
-  }
-  return false;
+      if (!r.ok) console.log(`Telegram respondió ${r.status} a ${metodo}`);
+      return r.ok;
+    } catch { console.log("No se pudo hablar con Telegram"); return false; } // sin el detalle: la dirección lleva la clave
+  };
+  if (d && await api("sendRichMessage", { rich_message: { html: d.diseno(escrito) } })) return true;
+  if (!d) console.log("No encontré el diseño de Chiqui: mando texto común");
+  // Si no entra el diseño, el aviso llega igual en texto común.
+  return api("sendMessage", { text: sinDiseno(escrito).slice(0, 4000), link_preview_options: { is_disabled: true } });
 }
 
 const leer = (ruta, si) => (existsSync(ruta) ? JSON.parse(readFileSync(ruta, "utf8")) : si);

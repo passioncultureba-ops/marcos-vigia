@@ -25,7 +25,7 @@ test("publica un partido con OK, en Solicitar, y avisa", async () => {
   assert.equal(p.exactTime, "19:00");
   assert.equal(p.club_estadio, "River Plate");
   assert.deepEqual(p.avail[0], { seats: 0, popular: 0 });
-  assert.match(textos(r, "grupo"), /Publiqué River Plate vs Boca Juniors/);
+  assert.match(textos(r, "grupo"), /Publiqué River Plate - Boca Juniors/);
   assert.match(textos(r, "christian"), /precio y stock/);
 });
 
@@ -90,7 +90,7 @@ test("cambio de hora: actualiza y avisa antes y ahora, sin perder precio", async
   const r = await correr([chiqui({ hora: "21:00" })], web);
   assert.equal(r.web.partidos[0].exactTime, "21:00");
   assert.equal(r.web.partidos[0].avail[0].seats, 4);
-  assert.match(textos(r, "grupo"), /Antes: .*19:00.* Ahora: .*21:00/);
+  assert.match(textos(r, "grupo"), /Antes: .*19:00.*\n> Ahora: .*21:00/);
 });
 
 test("suspendido: oculta sin borrar; si se reprograma, vuelve", async () => {
@@ -135,7 +135,7 @@ test("sacar a pedido: vuelve a los 10 minutos si Chiqui no lo sacó", async () =
   assert.equal(antes.web.partidos[0].oculto, true);
   const despues = await correr([chiqui()], o.web.partidos, o.estado, { ahora: new Date(AHORA.getTime() + 11 * 60000) });
   assert.equal(despues.web.partidos[0].oculto, undefined);
-  assert.match(textos(despues, "privado"), /No recibí la orden de Chiqui/);
+  assert.match(textos(despues, "privado"), /volvió a verse en la web: no recibí la orden de Chiqui/);
 });
 
 test("sacar a pedido y Chiqui lo saca: queda oculto sin preguntar", async () => {

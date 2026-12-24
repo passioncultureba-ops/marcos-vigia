@@ -1,17 +1,27 @@
 // Pruebas de la corrida y los mensajes, con datos inventados. No habla con Telegram.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { armarMensaje, destinos, mandar } from "./correr.mjs";
+import { armarMensaje, destinos, mandar, sinDiseno, disenoDeChiqui } from "./correr.mjs";
 
 const env = { MARCOS_CHATS_PRIVADOS: "1, 2", MARCOS_CHAT_GRUPO: "-9" };
 
-test("la frase para copiar va marcada y el texto no rompe el formato", () => {
-  const m = armarMensaje({ para: "privado", texto: "Falta <algo> & más", copiar: ["armá el escudo de Boca"] }, false);
-  assert.equal(m, "Falta &lt;algo&gt; &amp; más\n<code>armá el escudo de Boca</code>");
+test("la frase para copiar va en el recuadro y se copia con un toque", () => {
+  const m = armarMensaje({ para: "privado", texto: "🔎 <b>No publiqué A - B</b>\n> Falta el escudo", copiar: ["armá el escudo de Boca"] }, false);
+  assert.match(m, /^🔎 <b>No publiqué A - B<\/b>\n> Falta el escudo/);
+  assert.match(m, /> <code>armá el escudo de Boca<\/code>$/);
 });
 
 test("en prueba lo dice en cada mensaje", () => {
-  assert.match(armarMensaje({ para: "grupo", texto: "Publiqué X" }, true), /^🧪 Prueba: no publiqué nada/);
+  assert.match(armarMensaje({ para: "grupo", texto: "Publiqué X" }, true), /^🧪 <b>Prueba<\/b>/);
+});
+
+test("sin el diseño, el mensaje queda legible", () => {
+  assert.equal(sinDiseno("✅ <b>Publiqué A - B</b>\n> <b>Dom 31/1</b> &amp; más"), "✅ Publiqué A - B\nDom 31/1 & más");
+});
+
+test("con el diseño de Chiqui: título y recuadro", { skip: !disenoDeChiqui() && "no está la carpeta de Chiqui" }, () => {
+  const html = disenoDeChiqui().diseno(armarMensaje({ para: "grupo", texto: "✅ <b>Publiqué A - B</b>\n> <b>Dom 31/1</b>" }, false));
+  assert.match(html, /^<p>✅ <b>Publiqué A - B<\/b><\/p><blockquote><b>Dom 31\/1<\/b><\/blockquote>$/);
 });
 
 test("a quién va cada aviso", () => {
