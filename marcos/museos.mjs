@@ -57,7 +57,7 @@ export function repasarMuseos({ libreta, recorridos, partidos, esperando = {}, e
   const ocupados = diasConPartido(partidos, esperando), tentativos = diasTentativos(partidos, esperando);
   const fechas = [];
   for (let f = sumarDias(hoy, 1); f <= hasta; f = sumarDias(f, 1)) fechas.push(f);
-  const mem = { hasta, nuevos: [...(estado.nuevos || [])] };
+  const mem = { hasta, nuevos: [...(estado.nuevos || [])], ocupados: [...ocupados].sort() };
   const avisos = [], museos = recorridos.museos.map((x) => ({ ...x }));
   const nombres = new Map();
 
@@ -94,19 +94,32 @@ export function repasarMuseos({ libreta, recorridos, partidos, esperando = {}, e
     const enVentana = (f) => f > hoy && f <= estado.hasta;
     const clave = (s) => s.fecha + "T" + s.hora;
     const habia = new Set(recorridos.museos.flatMap((x) => (x.salidas || []).map((s) => s.fecha)));
-    const sacadas = new Set(), vueltas = new Set(), cambiaron = new Set();
+    // Volvió porque se liberó el día de un partido, no porque el museo reabrió.
+    const eraDePartido = (f) => (estado.ocupados ? estado.ocupados.includes(f) : !habia.has(f));
+    // Los días y, si no es el día entero, las horas.
+    const cuales = (salidas, quedan) => {
+      const sueltas = [...new Set(salidas.filter((s) => quedan.some((q) => q.fecha === s.fecha)).map((s) => s.hora))].sort();
+      return listar([...new Set(salidas.map((s) => s.fecha))].sort()) + (sueltas.length ? ` (${sueltas.join(", ")})` : "");
+    };
+    const sacadas = new Set(), vueltas = new Set(), cambiaron = new Set(), paraChristian = [];
     for (const x of museos) {
       const vieja = (recorridos.museos.find((y) => y.id === x.id)?.salidas || []).filter((s) => enVentana(s.fecha));
       const nueva = (x.salidas || []).filter((s) => enVentana(s.fecha));
       const v = new Set(vieja.map(clave)), n = new Set(nueva.map(clave));
-      for (const s of vieja) if (!n.has(clave(s))) { if (ocupados.has(s.fecha)) sacadas.add(s.fecha); else cambiaron.add(x.id); }
-      for (const s of nueva) if (!v.has(clave(s))) { if (!habia.has(s.fecha)) vueltas.add(s.fecha); else cambiaron.add(x.id); }
+      const cerradas = [], abiertas = []; // solo lo que cambia por el museo: los días de partido no van acá
+      for (const s of vieja) if (!n.has(clave(s))) { if (ocupados.has(s.fecha)) sacadas.add(s.fecha); else cerradas.push(s); }
+      for (const s of nueva) if (!v.has(clave(s))) { if (eraDePartido(s.fecha)) vueltas.add(s.fecha); else abiertas.push(s); }
+      if (cerradas.length || abiertas.length) cambiaron.add(x.id);
+      const nombre = esc(nombres.get(x.id));
+      if (cerradas.length) paraChristian.push(`> Cupo en 0 y bloqueado · ${nombre}: ${cuales(cerradas, nueva)}`);
+      if (abiertas.length) paraChristian.push(`> Restituí el cupo · ${nombre}: ${cuales(abiertas, vieja)}`);
     }
     const lineas = [];
     if (sacadas.size) lineas.push(`> Saqué las del ${listar([...sacadas].sort())}: hay partido`);
     if (vueltas.size) lineas.push(`> Volví a poner las del ${listar([...vueltas].sort())}`);
     if (cambiaron.size) lineas.push(`> Cambiaron los horarios de ${[...cambiaron].map((id) => esc(nombres.get(id))).join(", ")}`);
     if (lineas.length) avisos.push({ para: "grupo", texto: `🏛️ <b>Cambié las visitas de los recorridos</b>\n${lineas.join("\n")}` });
+    if (paraChristian.length) avisos.push({ para: "christian", texto: `📢 <b>Christian, cambiaron las visitas</b>\n${paraChristian.join("\n")}` });
   }
 
   const cambio = JSON.stringify(museos) !== JSON.stringify(recorridos.museos);

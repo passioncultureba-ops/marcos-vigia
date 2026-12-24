@@ -69,6 +69,21 @@ test("cierres, aperturas y cambios de horario", () => {
   assert.equal(c.recorridos.museos[0].salidas.length, 5);
 });
 
+test("cierre, cambio de horario y reapertura de un museo: le avisa a Christian; un partido, no", () => {
+  const christian = (r) => r.avisos.filter((x) => x.para === "christian").map((x) => x.texto).join("\n");
+  const a = correr([boca()]);
+  const cerrado = correr([boca({ cierres: [{ desde: "2027-01-15", hasta: "2027-01-16" }] })], a.recorridos, [], a.estado);
+  assert.match(christian(cerrado), /Cupo en 0 y bloqueado · Museo Boca: Vie 15\/1, Sáb 16\/1$/);
+  const reabre = correr([boca()], cerrado.recorridos, [], cerrado.estado);
+  assert.match(christian(reabre), /Restituí el cupo · Museo Boca: Vie 15\/1, Sáb 16\/1$/);
+  const antes = correr([boca({ horarios: todos(["10:00", "17:00"]) })], a.recorridos, [], a.estado);
+  assert.match(christian(antes), /Cupo en 0 y bloqueado · Museo Boca: .* \(17:00\)$/);
+  const conPartido = correr([boca()], a.recorridos, [partido], a.estado);
+  assert.equal(christian(conPartido), "");
+  const sinPartido = correr([boca()], conPartido.recorridos, [], conPartido.estado);
+  assert.equal(christian(sinPartido), "");
+});
+
 test("conserva el stock que ya estaba; Villa Fiorito es el 100; un lugar nuevo avisa y no se publica", () => {
   const a = correr([boca()]);
   a.recorridos.museos[0].salidas[0].avail = [4, 4, 4];
