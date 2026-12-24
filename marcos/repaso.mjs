@@ -106,7 +106,7 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     p.oculto = true;
     mem.ocultos[p.id] = "mariano";
     mem.esperando[p.id] = new Date(ahora.getTime() + MINUTOS_OCULTO * 60000).toISOString();
-    aviso("privado", `Oculté ${nombre(p)}. Pedile a Chiqui que lo saque: si en ${MINUTOS_OCULTO} minutos no llega, vuelve a verse.`);
+    aviso("privado", `Oculté ${nombre(p)}, solo por un rato: sacarlo es tarea de Chiqui, pedíselo. Si en ${MINUTOS_OCULTO} minutos no lo saca, vuelve a verse y te aviso.`);
     aviso("christian", `Oculté ${nombre(p)} en la web: stock en 0.`);
   }
 
@@ -146,7 +146,7 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
     if (mem.esperando[p.id]) {
       if (ahora < new Date(mem.esperando[p.id])) continue; // oculto a pedido, todavía esperando a Chiqui
       delete p.oculto; olvidar(p.id);
-      aviso("privado", `No recibí la orden de Chiqui: ${nombre(p)} vuelve a estar visible.`);
+      aviso("privado", `${nombre(p)} volvió a verse en la web: no recibí la orden de Chiqui. Para sacarlo, pedíselo a Chiqui.`);
       aviso("christian", `${nombre(p)} vuelve a verse en la web: restaurá el stock.`);
     }
 
