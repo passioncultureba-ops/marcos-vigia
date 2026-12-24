@@ -181,6 +181,14 @@ test("el aviso de imagen trae la frase para copiar", async () => {
   assert.deepEqual(r.avisos.find((a) => a.para === "privado").copiar, ["armá el escudo de Boca Juniors", "armá la imagen de Estadio Monumental (River Plate)"]);
 });
 
+test("nombre corto de la libreta: se publica el nombre que tiene escudo en la web", async () => {
+  const pedidos = [];
+  const r = await correr([chiqui({ local: "Boca", visitante: "Newell's" })], [], {}, { existe: async (ruta) => { pedidos.push(ruta); return true; } });
+  assert.equal(r.web.partidos[0].home, "Boca Juniors");
+  assert.ok(pedidos.includes("/escudos/boca-juniors.png"));
+  assert.ok(pedidos.includes("/escudos/newell-s-old-boys.png"));
+});
+
 test("libreta rota: no cambia nada", async () => {
   await assert.rejects(repasar({ libreta: {}, web: { partidos: [] }, norm, existe: siempre }), /no se cambia nada/);
 });
