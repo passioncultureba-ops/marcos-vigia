@@ -20,6 +20,20 @@
       "cuando": "2026-12-24T03:45:35.088Z",
       "para": "christian",
       "texto": "📢 Christian, oculté Vélez Sarsfield - Independiente Rivadavia\nPoné el stock en 0"
+    },
+    {
+      "cuando": "2026-12-24T03:51:32.741Z",
+      "para": "grupo",
+      "texto": "✅ Publiqué los recorridos (En «Solicitar»)\n5 lugares · hasta el Lun 22/2\nSin visitas los días de partido"
+    },
+    {
+      "cuando": "2026-12-24T03:51:32.741Z",
+      "para": "christian",
+      "texto": "📢 Christian, publiqué los recorridos\nNecesito precio y stock"
     }
-  ]
+  ],
+  "museos": {
+    "hasta": "2027-02-22",
+    "nuevos": []
+  }
 }
