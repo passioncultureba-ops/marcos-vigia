@@ -1,10 +1,6 @@
 {
-  "ocultos": {
-    "velez-ind-rivadavia-2027-01-31": "mariano"
-  },
-  "esperando": {
-    "velez-ind-rivadavia-2027-01-31": "2026-12-24T03:55:31.353Z"
-  },
+  "ocultos": {},
+  "esperando": {},
   "faltantes": {
     "boca-palmeiras-2027-02-18": "el escudo de Palmeiras (palmeiras.png); la foto de Estadio Alberto José Armando (estadio-alberto-jose-armando-boca-juniors.webp)"
   },
@@ -30,10 +26,20 @@
       "cuando": "2026-12-24T03:51:32.741Z",
       "para": "christian",
       "texto": "📢 Christian, publiqué los recorridos\nNecesito precio y stock"
+    },
+    {
+      "cuando": "2026-12-24T03:56:33.092Z",
+      "para": "privado",
+      "texto": "↩️ Vélez Sarsfield - Independiente Rivadavia volvió a verse en la web: no recibí la orden de Chiqui\nPara sacarlo, la orden se la tenés que dar a Chiqui\nCopiá y mandale: Sacá el partido Vélez Sarsfield - Independiente Rivadavia"
+    },
+    {
+      "cuando": "2026-12-24T03:56:33.092Z",
+      "para": "christian",
+      "texto": "📢 Christian, Vélez Sarsfield - Independiente Rivadavia vuelve a verse\nRestaurá el stock"
     }
   ],
   "museos": {
-    "hasta": "2027-02-22",
+    "hasta": "2027-12-24",
     "nuevos": []
   }
 }
