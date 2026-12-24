@@ -1,0 +1,62 @@
+# Marcos Galperin: programa sin IA que publica en la web lo que Chiqui tiene con OK y avisa por Telegram.
+# Va en .github/workflows/ del repositorio marcos-vigia. Todavía sin reloj: solo corre si alguien lo dispara.
+# Secretos (se cargan con claves.mjs, nunca en archivos):
+#   CHIQUI_DEPLOY_KEY      llave de SOLO LECTURA de chiqui-tapia
+#   WEB_DATOS_DEPLOY_KEY   llave para escribir en pcba-web-datos
+#   MARCOS_BOT_TOKEN, MARCOS_CHATS_PRIVADOS, MARCOS_CHAT_GRUPO
+# Variable MARCOS_PRUEBA: solo con "no" publica de verdad.
+name: marcos
+on:
+  workflow_dispatch:
+concurrency:
+  group: marcos
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  repaso:
+    runs-on: ubuntu-latest
+    env:
+      MARCOS_PRUEBA: ${{ vars.MARCOS_PRUEBA }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: passioncultureba-ops/chiqui-tapia
+          ssh-key: ${{ secrets.CHIQUI_DEPLOY_KEY }}
+          path: chiqui
+      - uses: actions/checkout@v4
+        with:
+          repository: passioncultureba-ops/pcba-web-datos
+          ssh-key: ${{ secrets.WEB_DATOS_DEPLOY_KEY }}
+          path: datos
+      - name: Repasar la libreta
+        run: node marcos/correr.mjs repasar --libreta chiqui/libreta.json --datos datos
+      - name: Publicar en la web
+        if: env.MARCOS_PRUEBA == 'no'
+        working-directory: datos
+        run: |
+          if [ -n "$(git status --porcelain partidos.json)" ]; then
+            git config user.name "marcos"
+            git config user.email "marcos@users.noreply.github.com"
+            git add partidos.json
+            git commit -m "marcos: partidos"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Avisar por Telegram
+        env:
+          MARCOS_BOT_TOKEN: ${{ secrets.MARCOS_BOT_TOKEN }}
+          MARCOS_CHATS_PRIVADOS: ${{ secrets.MARCOS_CHATS_PRIVADOS }}
+          MARCOS_CHAT_GRUPO: ${{ secrets.MARCOS_CHAT_GRUPO }}
+        run: node marcos/correr.mjs mandar
+      - name: Guardar lo que recuerda
+        run: |
+          git config user.name "marcos"
+          git config user.email "marcos@users.noreply.github.com"
+          git add marcos
+          if ! git diff --cached --quiet; then
+            git commit -m "marcos: estado"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

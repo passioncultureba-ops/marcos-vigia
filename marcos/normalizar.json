@@ -1,0 +1,17 @@
+{
+  "equipos": {
+    "River": "River Plate",
+    "Racing": "Racing Club",
+    "Vélez": "Vélez Sarsfield"
+  },
+  "escudos": {
+    "gimnasia-y-esgrima-jujuy": "gimnasia-y-esgrima-de-jujuy",
+    "midland": "f-c-midland",
+    "deportivo-armenio": "armenio",
+    "river-plate": "river",
+    "racing-club": "racing",
+    "velez-sarsfield": "velez",
+    "estudiantes-rc": "estudiantes-de-rio-cuarto",
+    "union-de-santa-fe": "union"
+  }
+}
