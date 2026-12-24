@@ -24,8 +24,9 @@
           "popular": 0
         }
       ],
-      "host_sector": null
+      "host_sector": null,
+      "oculto": true
     }
   ],
-  "actualizado": "2026-12-24T03:13Z"
+  "actualizado": "2026-12-24T03:45Z"
 }

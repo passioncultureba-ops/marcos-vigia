@@ -1,9 +1,25 @@
 {
-  "ocultos": {},
-  "esperando": {},
+  "ocultos": {
+    "velez-ind-rivadavia-2027-01-31": "mariano"
+  },
+  "esperando": {
+    "velez-ind-rivadavia-2027-01-31": "2026-12-24T03:55:31.353Z"
+  },
   "faltantes": {
     "boca-palmeiras-2027-02-18": "el escudo de Palmeiras (palmeiras.png); la foto de Estadio Alberto José Armando (estadio-alberto-jose-armando-boca-juniors.webp)"
   },
+  "ultimoPedido": "2026-12-24T03:45:13.125Z",
   "pendientes": [],
-  "enviados": []
+  "enviados": [
+    {
+      "cuando": "2026-12-24T03:45:35.088Z",
+      "para": "privado",
+      "texto": "🚫 Oculté Vélez Sarsfield - Independiente Rivadavia por un rato\nSacarlo es tarea de Chiqui: pedíselo\nSi en 10 minutos no lo saca, vuelve a verse y te aviso"
+    },
+    {
+      "cuando": "2026-12-24T03:45:35.088Z",
+      "para": "christian",
+      "texto": "📢 Christian, oculté Vélez Sarsfield - Independiente Rivadavia\nPoné el stock en 0"
+    }
+  ]
 }
