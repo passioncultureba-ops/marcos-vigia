@@ -45,6 +45,13 @@ export async function mandar(avisos, env, prueba, enviar) {
   return pendientes;
 }
 
+// El pedido de ocultar que deja el Marcos que conversa: se cumple una sola vez.
+export const pedidoNuevo = (pedido, estado, web) => (pedido?.ocultar && pedido.cuando !== estado.ultimoPedido
+  && web.partidos.some((p) => p.id === pedido.ocultar && !p.oculto) ? pedido.ocultar : null);
+
+// Los últimos 20 avisos que llegaron, sin números de chat: el Marcos que conversa los lee para seguir el hilo.
+export const anotarEnviados = (antes, llegaron, ahora = new Date()) => [...(antes || []), ...llegaron.map((a) => ({ cuando: ahora.toISOString(), para: a.para, texto: sinDiseno(a.texto) }))].slice(-20);
+
 async function porTelegram(chat, escrito) {
   const d = disenoDeChiqui();
   const api = async (metodo, cuerpo) => {
@@ -81,19 +88,22 @@ async function principal([paso, ...resto]) {
     // En prueba no se toca la web: se trabaja sobre una copia propia.
     const rPartidos = join(prueba ? base : opcion("datos"), "partidos.json");
     const antes = leer(rEstado, {});
+    const web = prueba ? leer(rPartidos, { partidos: [] }) : JSON.parse(readFileSync(rPartidos, "utf8"));
+    const pedido = leer(join(AQUI, "pedidos.json"), null);
     const r = await repasar({
       libreta: JSON.parse(readFileSync(opcion("libreta"), "utf8")),
-      web: prueba ? leer(rPartidos, { partidos: [] }) : JSON.parse(readFileSync(rPartidos, "utf8")),
+      web, ocultar: pedidoNuevo(pedido, antes, web),
       estado: antes, norm: leer(join(AQUI, "normalizar.json"), {}), existe: existeEnWeb
     });
     if (r.cambio) escribir(rPartidos, r.web);
-    escribir(rEstado, { ...r.estado, pendientes: antes.pendientes || [] });
+    escribir(rEstado, { ...r.estado, ...(pedido?.cuando ? { ultimoPedido: pedido.cuando } : {}), pendientes: antes.pendientes || [], enviados: antes.enviados || [] });
     escribir(rAvisos, r.avisos);
     console.log(`${prueba ? "Prueba" : "Real"}: ${r.web.partidos.length} partidos, ${r.avisos.length} avisos.`);
   } else if (paso === "mandar") {
     const estado = leer(rEstado, {});
     const avisos = [...(estado.pendientes || []), ...leer(rAvisos, [])];
     estado.pendientes = await mandar(avisos, process.env, prueba, porTelegram);
+    estado.enviados = anotarEnviados(estado.enviados, avisos.filter((a) => !estado.pendientes.includes(a)));
     escribir(rEstado, estado);
     console.log(`Mandados ${avisos.length - estado.pendientes.length} de ${avisos.length}.`);
   } else throw new Error("Paso desconocido: usar repasar o mandar");

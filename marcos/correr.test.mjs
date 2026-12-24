@@ -1,7 +1,7 @@
 // Pruebas de la corrida y los mensajes, con datos inventados. No habla con Telegram.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { armarMensaje, destinos, mandar, sinDiseno, disenoDeChiqui } from "./correr.mjs";
+import { armarMensaje, destinos, mandar, sinDiseno, disenoDeChiqui, pedidoNuevo, anotarEnviados } from "./correr.mjs";
 
 const env = { MARCOS_CHATS_PRIVADOS: "1, 2", MARCOS_CHAT_GRUPO: "-9" };
 
@@ -22,6 +22,20 @@ test("sin el diseño, el mensaje queda legible", () => {
 test("con el diseño de Chiqui: título y recuadro", { skip: !disenoDeChiqui() && "no está la carpeta de Chiqui" }, () => {
   const html = disenoDeChiqui().diseno(armarMensaje({ para: "grupo", texto: "✅ <b>Publiqué A - B</b>\n> <b>Dom 31/1</b>" }, false));
   assert.match(html, /^<p>✅ <b>Publiqué A - B<\/b><\/p><blockquote><b>Dom 31\/1<\/b><\/blockquote>$/);
+});
+
+test("un pedido de ocultar se cumple una sola vez", () => {
+  const web = { partidos: [{ id: "a" }, { id: "b", oculto: true }] };
+  assert.equal(pedidoNuevo({ ocultar: "a", cuando: "1" }, {}, web), "a");
+  assert.equal(pedidoNuevo({ ocultar: "a", cuando: "1" }, { ultimoPedido: "1" }, web), null);
+  assert.equal(pedidoNuevo({ ocultar: "b", cuando: "2" }, {}, web), null);
+  assert.equal(pedidoNuevo(null, {}, web), null);
+});
+
+test("recuerda los últimos avisos que llegaron", () => {
+  const r = anotarEnviados(Array(20).fill({ texto: "viejo" }), [{ para: "privado", texto: "🚫 <b>Oculté X</b>" }]);
+  assert.equal(r.length, 20);
+  assert.equal(r.at(-1).texto, "🚫 Oculté X");
 });
 
 test("a quién va cada aviso", () => {

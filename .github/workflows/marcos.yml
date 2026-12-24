@@ -9,6 +9,9 @@
 name: marcos
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["marcos/pedidos.json"] # lo deja el Marcos que conversa cuando le piden sacar un partido
   schedule:
     - cron: "7-59/10 * * * *"
 concurrency:
