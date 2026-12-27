@@ -1,5 +1,5 @@
 // Repaso de los recorridos: arma las visitas de la web con los horarios que Chiqui anota en su libreta. Sin IA.
-// Reglas de Mariano (../Marcos_Manual_Nuevo_Borrador.md): desde mañana y hasta un año para adelante, como los vuelos;
+// Reglas de Mariano (CLAUDE.md de Marcos, en _Agentes): desde mañana y hasta un año para adelante, como los vuelos;
 // un recorrido por hora, el último una hora antes del cierre y nunca después de las 17; sin visitas los días con un
 // partido publicado; si el partido todavía no tiene día (un finde), las visitas de esos días quedan como «tentativo»;
 // sin precio ni stock de Christian, todo en «Solicitar».

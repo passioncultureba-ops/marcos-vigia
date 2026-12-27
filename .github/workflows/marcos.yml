@@ -1,7 +1,7 @@
 # Marcos Galperin: programa sin IA que publica en la web lo que Chiqui tiene con OK y avisa por Telegram.
 # Va en .github/workflows/ del repositorio marcos-vigia. Corre cada 10 minutos (el reloj de GitHub a veces se atrasa o saltea)
 # y también si alguien lo dispara.
-# Secretos (se cargan con claves.mjs, nunca en archivos):
+# Secretos (cargados en GitHub, nunca en archivos):
 #   CHIQUI_DEPLOY_KEY      llave de SOLO LECTURA de chiqui-tapia
 #   WEB_DATOS_DEPLOY_KEY   llave para escribir en pcba-web-datos
 #   MARCOS_BOT_TOKEN, MARCOS_CHATS_PRIVADOS, MARCOS_CHAT_GRUPO

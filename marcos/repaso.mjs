@@ -1,5 +1,5 @@
 // Repaso de Marcos: deja los partidos de la web igual que la libreta de Chiqui. Sin IA y sin dependencias (Node o Bun).
-// Reglas: ../Marcos_Manual_Nuevo_Borrador.md. No sube nada a GitHub ni manda mensajes: devuelve qué habría que avisar.
+// Reglas: CLAUDE.md de Marcos, en _Agentes. No sube nada a GitHub ni manda mensajes: devuelve qué habría que avisar.
 //
 // Ver qué haría:   node repaso.mjs --libreta libreta.json --datos <carpeta pcba-web-datos> [--estado estado.json]
 // Escribirlo:      agregar --aplicar
