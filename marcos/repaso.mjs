@@ -179,6 +179,8 @@ export async function repasar({ libreta, web, estado = {}, norm, existe, ahora =
           if (nuevo[k] === undefined) delete p[k]; else p[k] = nuevo[k];
         }
         if (avisar) aviso("grupo", `🔄 <b>Actualicé ${nombre(p)}</b>\n> Antes: <s>${nombreAntes === nombre(p) ? "" : nombreAntes + " · "}${antes}</s>\n> Ahora: <b>${describir(p)}</b>`);
+        // A Christian, solo si cambia el día, la hora o la cancha.
+        if (describir(p) !== antes) aviso("christian", `📢 <b>Christian, cambió ${nombre(p)}</b>\n> Antes: <s>${antes}</s>\n> Ahora: <b>${describir(p)}</b>`);
         if (falta.length && mem.faltantes[p.id] !== falta.join("; ")) aviso("privado", `🔎 <b>No pude actualizar todo ${nombre(p)}</b>\n> Falta ${esc(falta.join("; "))}`, pedidos);
         if (falta.length) mem.faltantes[p.id] = falta.join("; "); else delete mem.faltantes[p.id];
       }

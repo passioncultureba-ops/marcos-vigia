@@ -93,6 +93,17 @@ test("cambio de hora: actualiza y avisa antes y ahora, sin perder precio", async
   assert.match(textos(r, "grupo"), /Antes: .*19:00.*\n> Ahora: .*21:00/);
 });
 
+test("a Christian le avisa si cambia el día, la hora o la cancha, y no por otra cosa", async () => {
+  const web = await publicado();
+  for (const extra of [{ fecha: "2027-01-26" }, { hora: "21:00" }, { estado: "tentativo" }, { estadio: "Estadio Kempes" }]) {
+    const r = await correr([chiqui(extra)], structuredClone(web));
+    assert.match(textos(r, "christian"), /Christian, cambió River Plate - Boca Juniors<\/b>\n> Antes: .*\n> Ahora: /);
+  }
+  const otro = await correr([chiqui({ visitante: "Racing" })], structuredClone(web));
+  assert.match(textos(otro, "grupo"), /Actualicé/);
+  assert.equal(textos(otro, "christian"), "");
+});
+
 test("suspendido: oculta sin borrar; si se reprograma, vuelve", async () => {
   const s = await correr([chiqui({ estado: "suspendido" })], await publicado());
   assert.equal(s.web.partidos[0].oculto, true);
