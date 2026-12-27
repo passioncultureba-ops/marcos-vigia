@@ -1,7 +1,9 @@
 {
   "ocultos": {},
   "esperando": {},
-  "faltantes": {},
+  "faltantes": {
+    "boca-talleres-2027-01-31": "el escudo de Talleres (talleres.png)"
+  },
   "ultimoPedido": "2026-12-24T03:45:13.125Z",
   "pendientes": [],
   "enviados": [
@@ -49,6 +51,11 @@
       "cuando": "2026-12-24T13:50:58.498Z",
       "para": "grupo",
       "texto": "🏛️ Cambié las visitas de los recorridos\nSaqué las del Jue 18/2: hay partido"
+    },
+    {
+      "cuando": "2026-12-27T17:01:26.556Z",
+      "para": "privado",
+      "texto": "🔎 No publiqué Boca - Talleres\nFalta el escudo de Talleres (talleres.png)"
     }
   ],
   "museos": {
