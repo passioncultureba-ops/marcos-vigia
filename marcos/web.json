@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-29T10:10Z",
+  "actualizado": "2026-12-29T12:31Z",
   "partidos": [
     {
       "id": "velez-ind-rivadavia-2027-01-31",
@@ -54,7 +54,9 @@
           "popular": 0
         }
       ],
-      "host_sector": null
+      "host_sector": null,
+      "exactDate": "2027-02-18",
+      "exactTime": "21:30"
     }
   ]
 }
