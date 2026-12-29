@@ -73,10 +73,10 @@ export function repasarMuseos({ libreta, recorridos, partidos, esperando = {}, e
     let entrada = museos.find((x) => x.id === id);
     if (!entrada) museos.push(entrada = { id });
     nombres.set(id, m.nombre);
-    const antes = new Map((entrada.salidas || []).map((s) => [s.fecha + "T" + s.hora, s.avail]));
+    const antes = new Map((entrada.salidas || []).map((s) => [s.fecha + "T" + s.hora, s]));
     entrada.salidas = fechas.filter((f) => !ocupados.has(f)).flatMap((f) => {
       const rango = horarioDelDia(m, f);
-      return rango ? horas(rango).map((hora) => ({ fecha: f, hora, avail: antes.get(f + "T" + hora) || [0, 0, 0], ...(tentativos.has(f) ? { tentativo: true } : {}) })) : [];
+      return rango ? horas(rango).map((hora) => ({ fecha: f, hora, avail: antes.get(f + "T" + hora)?.avail || [0, 0, 0], ...(tentativos.has(f) ? { tentativo: true } : {}), ...(antes.get(f + "T" + hora)?.agotado ? { agotado: true } : {}) })) : [];
     });
     entrada.activo = entrada.salidas.length > 0;
   }
@@ -127,5 +127,5 @@ export function repasarMuseos({ libreta, recorridos, partidos, esperando = {}, e
 }
 
 // Cada salida en un renglón: si no, el archivo queda enorme.
-export const aTexto = (r) => JSON.stringify(r, null, 1).replace(/\{\s+"fecha": "([^"]+)",\s+"hora": "([^"]+)",\s+"avail": \[\s+([\d,\s]+?)\s+\](,\s+"tentativo": true)?\s+\}/g,
-  (_, f, h, a, t) => `{"fecha":"${f}","hora":"${h}","avail":[${a.replace(/\s+/g, "")}]${t ? ',"tentativo":true' : ""}}`) + "\n";
+export const aTexto = (r) => JSON.stringify(r, null, 1).replace(/\{\s+"fecha": "([^"]+)",\s+"hora": "([^"]+)",\s+"avail": \[\s+([\d,\s]+?)\s+\](,\s+"tentativo": true)?(,\s+"agotado": true)?\s+\}/g,
+  (_, f, h, a, t, g) => `{"fecha":"${f}","hora":"${h}","avail":[${a.replace(/\s+/g, "")}]${t ? ',"tentativo":true' : ""}${g ? ',"agotado":true' : ""}}`) + "\n";

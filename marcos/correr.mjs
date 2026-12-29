@@ -5,7 +5,8 @@
 //   node correr.mjs mandar
 //
 // Variables: MARCOS_PRUEBA (solo "no" publica de verdad; con cualquier otra cosa practica sobre una copia),
-// MARCOS_BOT_TOKEN, MARCOS_CHATS_PRIVADOS (separados por coma), MARCOS_CHAT_GRUPO.
+// MARCOS_BOT_TOKEN, MARCOS_CHATS_PRIVADOS (separados por coma), MARCOS_CHAT_GRUPO,
+// PANEL_URL y PANEL_CLAVE_LECTURA (leer la planilla; si faltan, todo queda en «Solicitar»).
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
@@ -13,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { repasar } from "./repaso.mjs";
 import { repasarMuseos, aTexto } from "./museos.mjs";
+import { leerPanel, aplicarPartidos, aplicarMuseos, anotarLectura, sinDestino } from "./panel.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 // El diseño de los mensajes es el de Chiqui: se usa su mismo archivo (solo se lee), así los dos salen iguales.
@@ -97,24 +99,57 @@ async function principal([paso, ...resto]) {
       web, ocultar: pedidoNuevo(pedido, antes, web),
       estado: antes, norm: leer(join(AQUI, "normalizar.json"), {}), existe: existeEnWeb
     });
-    if (r.cambio) escribir(rPartidos, r.web);
+    // Precio y lugares salen de la planilla. Si no se puede leer, la web queda como estaba.
+    const norm = leer(join(AQUI, "normalizar.json"), {});
+    let filas = null, lectura = antes.panel || {}, motivosPanel = antes.sinPrecio || {}, sueltas = antes.sueltas || [];
+    const avisosPanel = [];
+    if (process.env.PANEL_URL && process.env.PANEL_CLAVE_LECTURA) {
+      let motivo;
+      try { filas = await leerPanel({ url: process.env.PANEL_URL, clave: process.env.PANEL_CLAVE_LECTURA }); }
+      catch (e) { motivo = e.motivo || "sin_respuesta"; console.log("No pude leer la planilla: " + motivo); }
+      const l = anotarLectura(lectura, motivo);
+      lectura = l.lectura;
+      avisosPanel.push(...l.avisos);
+    }
+    let webFinal = r.web;
+    if (filas) {
+      const a = aplicarPartidos({ partidos: r.web.partidos, filas, norm, estado: motivosPanel });
+      motivosPanel = a.estado;
+      avisosPanel.push(...a.avisos);
+      if (JSON.stringify(a.partidos) !== JSON.stringify(r.web.partidos)) webFinal = { ...r.web, actualizado: new Date().toISOString().slice(0, 16) + "Z", partidos: a.partidos };
+    }
+    if (webFinal !== web) escribir(rPartidos, webFinal);
     // Los recorridos, con los partidos ya al día. En prueba se parte de una copia de los de la web.
     const rRecorridos = join(prueba ? base : opcion("datos"), "recorridos.json");
     const m = repasarMuseos({
       libreta, partidos: r.web.partidos, esperando: r.estado.esperando, estado: antes.museos || {},
       recorridos: leer(rRecorridos, leer(join(opcion("datos"), "recorridos.json"), { museos: [] }))
     });
-    if (m.cambio) {
-      mkdirSync(dirname(rRecorridos), { recursive: true });
-      writeFileSync(rRecorridos, aTexto(m.recorridos));
+    let recorridos = m.recorridos, cambioRecorridos = m.cambio;
+    if (filas) {
+      const a = aplicarMuseos({ museos: recorridos.museos, filas, libreta });
+      avisosPanel.push(...a.avisos);
+      if (JSON.stringify(a.museos) !== JSON.stringify(recorridos.museos)) {
+        recorridos = { ...recorridos, actualizado: new Date().toISOString().slice(0, 16) + "Z", museos: a.museos };
+        cambioRecorridos = true;
+      }
     }
-    if (!prueba) writeFileSync(join(AQUI, "museos.json"), aTexto(m.recorridos));
+    if (filas) {
+      const s = sinDestino({ filas, partidos: webFinal.partidos, museos: recorridos.museos, libreta, norm, antes: sueltas });
+      sueltas = s.sueltas;
+      avisosPanel.push(...s.avisos);
+    }
+    if (cambioRecorridos) {
+      mkdirSync(dirname(rRecorridos), { recursive: true });
+      writeFileSync(rRecorridos, aTexto(recorridos));
+    }
+    if (!prueba) writeFileSync(join(AQUI, "museos.json"), aTexto(recorridos));
     // Copia de lo publicado, para que el Marcos que conversa lo lea sin tener acceso a los datos de la web.
-    if (!prueba) escribir(join(AQUI, "web.json"), r.web);
-    escribir(rEstado, { ...r.estado, ...(pedido?.cuando ? { ultimoPedido: pedido.cuando } : {}), pendientes: antes.pendientes || [], enviados: antes.enviados || [], museos: m.estado });
-    const avisos = [...r.avisos, ...m.avisos];
+    if (!prueba) escribir(join(AQUI, "web.json"), webFinal);
+    escribir(rEstado, { ...r.estado, ...(pedido?.cuando ? { ultimoPedido: pedido.cuando } : {}), pendientes: antes.pendientes || [], enviados: antes.enviados || [], museos: m.estado, panel: lectura, sinPrecio: motivosPanel, sueltas });
+    const avisos = [...r.avisos, ...m.avisos, ...avisosPanel];
     escribir(rAvisos, avisos);
-    console.log(`${prueba ? "Prueba" : "Real"}: ${r.web.partidos.length} partidos, ${m.recorridos.museos.reduce((n, x) => n + (x.salidas?.length || 0), 0)} visitas, ${avisos.length} avisos.`);
+    console.log(`${prueba ? "Prueba" : "Real"}: ${webFinal.partidos.length} partidos, ${recorridos.museos.reduce((n, x) => n + (x.salidas?.length || 0), 0)} visitas, ${avisos.length} avisos.`);
   } else if (paso === "mandar") {
     const estado = leer(rEstado, {});
     const avisos = [...(estado.pendientes || []), ...leer(rAvisos, [])];

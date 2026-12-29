@@ -5,6 +5,7 @@
 #   CHIQUI_DEPLOY_KEY      llave de SOLO LECTURA de chiqui-tapia
 #   WEB_DATOS_DEPLOY_KEY   llave para escribir en pcba-web-datos
 #   MARCOS_BOT_TOKEN, MARCOS_CHATS_PRIVADOS, MARCOS_CHAT_GRUPO
+#   PANEL_URL, PANEL_CLAVE_LECTURA   dirección y clave para LEER la planilla (sin ellas queda todo en «Solicitar»)
 # Variable MARCOS_PRUEBA: solo con "no" publica de verdad.
 name: marcos
 on:
@@ -37,6 +38,9 @@ jobs:
           ssh-key: ${{ secrets.WEB_DATOS_DEPLOY_KEY }}
           path: datos
       - name: Repasar la libreta
+        env:
+          PANEL_URL: ${{ secrets.PANEL_URL }}
+          PANEL_CLAVE_LECTURA: ${{ secrets.PANEL_CLAVE_LECTURA }}
         run: node marcos/correr.mjs repasar --libreta chiqui/libreta.json --datos datos
       - name: Publicar en la web
         if: env.MARCOS_PRUEBA == 'no'
