@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-24T13:50Z",
+  "actualizado": "2026-12-29T10:10Z",
   "partidos": [
     {
       "id": "velez-ind-rivadavia-2027-01-31",
@@ -13,19 +13,24 @@
       "club_estadio": "Vélez Sarsfield",
       "avail": [
         {
-          "seats": 0,
+          "seats": 20,
           "popular": 0
         },
         {
-          "seats": 0,
+          "seats": 6,
           "popular": 0
         },
         {
-          "seats": 0,
+          "seats": 4,
           "popular": 0
         }
       ],
-      "host_sector": null
+      "host_sector": "ambos",
+      "precios_usd": [
+        90,
+        150,
+        180
+      ]
     },
     {
       "id": "boca-palmeiras-2027-02-18",
