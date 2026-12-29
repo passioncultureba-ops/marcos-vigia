@@ -3,11 +3,13 @@
 // un recorrido por hora, el último una hora antes del cierre y nunca después de las 17; sin visitas los días con un
 // partido publicado; si el partido todavía no tiene día (un finde), las visitas de esos días quedan como «tentativo»;
 // sin precio ni stock de Christian, todo en «Solicitar».
-import { hoyArgentina } from "./repaso.mjs";
+import { hoyArgentina, codigo } from "./repaso.mjs";
 
 export const ULTIMA_HORA = 17 * 60;
 // El número con que la web conoce a cada lugar (Villa Fiorito es el 100).
 export const IDS = { "museo-boca-juniors": 0, "museo-river-plate": 1, "museo-argentinos-juniors": 2, "la-casa-de-d10s": 3, "villa-fiorito": 100 };
+// Del número de la web al id de la libreta, que es el que va en los avisos.
+export const idLibreta = (n) => Object.keys(IDS).find((k) => IDS[k] === n) || "";
 
 const DIA = 86400000;
 const CLAVES = ["dom", "lun", "mar", "mie", "jue", "vie", "sab"];
@@ -110,14 +112,14 @@ export function repasarMuseos({ libreta, recorridos, partidos, esperando = {}, e
       for (const s of vieja) if (!n.has(clave(s))) { if (ocupados.has(s.fecha)) sacadas.add(s.fecha); else cerradas.push(s); }
       for (const s of nueva) if (!v.has(clave(s))) { if (eraDePartido(s.fecha)) vueltas.add(s.fecha); else abiertas.push(s); }
       if (cerradas.length || abiertas.length) cambiaron.add(x.id);
-      const nombre = esc(nombres.get(x.id));
-      if (cerradas.length) paraChristian.push(`> Cupo en 0 y bloqueado · ${nombre}: ${cuales(cerradas, nueva)}`);
-      if (abiertas.length) paraChristian.push(`> Restituí el cupo · ${nombre}: ${cuales(abiertas, vieja)}`);
+      const nombre = esc(nombres.get(x.id)), id = codigo(idLibreta(x.id));
+      if (cerradas.length) paraChristian.push(`> Cupo en 0 y bloqueado · ${nombre}: ${cuales(cerradas, nueva)} · ${id}`);
+      if (abiertas.length) paraChristian.push(`> Restituí el cupo · ${nombre}: ${cuales(abiertas, vieja)} · ${id}`);
     }
     const lineas = [];
     if (sacadas.size) lineas.push(`> Saqué las del ${listar([...sacadas].sort())}: hay partido`);
     if (vueltas.size) lineas.push(`> Volví a poner las del ${listar([...vueltas].sort())}`);
-    if (cambiaron.size) lineas.push(`> Cambiaron los horarios de ${[...cambiaron].map((id) => esc(nombres.get(id))).join(", ")}`);
+    if (cambiaron.size) lineas.push(`> Cambiaron los horarios de ${[...cambiaron].map((id) => `${esc(nombres.get(id))} ${codigo(idLibreta(id))}`).join(", ")}`);
     if (lineas.length) avisos.push({ para: "grupo", texto: `🏛️ <b>Cambié las visitas de los recorridos</b>\n${lineas.join("\n")}` });
     if (paraChristian.length) avisos.push({ para: "christian", texto: `📢 <b>Christian, cambiaron las visitas</b>\n${paraChristian.join("\n")}` });
   }

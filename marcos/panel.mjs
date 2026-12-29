@@ -1,8 +1,8 @@
 // Lo que dice el Panel de Control de Christian (solo se lee) pasa a la web: lugares, precios, cierre de compra y «Agotado».
 // Sin IA y sin dependencias. La respuesta del Panel trae datos de clientes (reservas): se descartan acá mismo,
 // no se guardan ni se imprimen. El repositorio y el registro de las corridas son públicos.
-import { slug } from "./repaso.mjs";
-import { IDS } from "./museos.mjs";
+import { slug, codigo } from "./repaso.mjs";
+import { IDS, idLibreta } from "./museos.mjs";
 
 export const NIVELES = ["The Ticket", "Matchday", "Full Passion"];
 const LUGARES = ["lugares_ticket", "lugares_matchday", "lugares_full"];
@@ -110,7 +110,7 @@ export function aplicarPartidos({ partidos, filas, norm, estado = {} }) {
     for (const k of CAMPOS) if (datos[k] === undefined) delete n[k]; else n[k] = datos[k];
     const nombre = `${esc(p.home)} - ${esc(p.away)}`;
     if (foto(n) !== foto(p) && resumen(n) !== resumen(p)) {
-      avisos.push({ para: "grupo", texto: `💵 <b>Actualicé precio y lugares de ${nombre}</b>\n> Antes: <s>${resumen(p)}</s>\n> Ahora: <b>${resumen(n)}</b>` });
+      avisos.push({ para: "grupo", texto: `💵 <b>Actualicé precio y lugares de ${nombre}</b>\n> Antes: <s>${resumen(p)}</s>\n> Ahora: <b>${resumen(n)}</b>\n> ${codigo(p.id)}` });
     }
     if (motivo) {
       motivos[p.id] = motivo;
@@ -152,7 +152,7 @@ export function aplicarMuseos({ museos, filas, libreta }) {
     if (usadas.length) n.precios_usd = NIVELES.map((_, i) => unico(usadas, i)); else delete n.precios_usd;
     if (cambiaron.length || JSON.stringify(n.precios_usd) !== JSON.stringify(x.precios_usd)) {
       const fechas = [...new Set(cambiaron)].sort();
-      tocados.push(`> ${esc(chiqui?.nombre || x.club)}${fechas.length ? ": " + fechas.slice(0, 4).map(dia).join(", ") + (fechas.length > 4 ? ` y ${fechas.length - 4} días más` : "") : ""}`);
+      tocados.push(`> ${esc(chiqui?.nombre || x.club)}${fechas.length ? ": " + fechas.slice(0, 4).map(dia).join(", ") + (fechas.length > 4 ? ` y ${fechas.length - 4} días más` : "") : ""} · ${codigo(idLibreta(x.id))}`);
     }
     return n;
   });

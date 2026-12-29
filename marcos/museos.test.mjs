@@ -73,11 +73,11 @@ test("cierre, cambio de horario y reapertura de un museo: le avisa a Christian; 
   const christian = (r) => r.avisos.filter((x) => x.para === "christian").map((x) => x.texto).join("\n");
   const a = correr([boca()]);
   const cerrado = correr([boca({ cierres: [{ desde: "2027-01-15", hasta: "2027-01-16" }] })], a.recorridos, [], a.estado);
-  assert.match(christian(cerrado), /Cupo en 0 y bloqueado · Museo Boca: Vie 15\/1, Sáb 16\/1$/);
+  assert.match(christian(cerrado), /Cupo en 0 y bloqueado · Museo Boca: Vie 15\/1, Sáb 16\/1 · <code>museo-boca-juniors<\/code>$/);
   const reabre = correr([boca()], cerrado.recorridos, [], cerrado.estado);
-  assert.match(christian(reabre), /Restituí el cupo · Museo Boca: Vie 15\/1, Sáb 16\/1$/);
+  assert.match(christian(reabre), /Restituí el cupo · Museo Boca: Vie 15\/1, Sáb 16\/1 · <code>museo-boca-juniors<\/code>$/);
   const antes = correr([boca({ horarios: todos(["10:00", "17:00"]) })], a.recorridos, [], a.estado);
-  assert.match(christian(antes), /Cupo en 0 y bloqueado · Museo Boca: .* \(17:00\)$/);
+  assert.match(christian(antes), /Cupo en 0 y bloqueado · Museo Boca: .* \(17:00\) · <code>museo-boca-juniors<\/code>$/);
   const conPartido = correr([boca()], a.recorridos, [partido], a.estado);
   assert.equal(christian(conPartido), "");
   const sinPartido = correr([boca()], conPartido.recorridos, [], conPartido.estado);
@@ -102,4 +102,13 @@ test("el archivo se vuelve a leer igual", () => {
   const r = correr([boca()]).recorridos;
   assert.deepEqual(JSON.parse(aTexto(r)), r);
   assert.match(aTexto(r), /\{"fecha":"2027-01-11","hora":"10:00","avail":\[0,0,0\]\}/);
+});
+
+test("el aviso de un partido publicado lleva su id", async () => {
+  const { repasar } = await import("./repaso.mjs");
+  const libreta = { partidos: [{ id: "a-b-2027-02-01", autorizado: true, local: "A", visitante: "B", fecha: "2027-02-01", hora: "18:00" }] };
+  const r = await repasar({ libreta, web: { partidos: [] }, norm: {}, existe: async () => true, ahora: new Date("2027-01-10T12:00:00Z") });
+  const delGrupo = r.avisos.filter((a) => a.para !== "privado");
+  assert.equal(delGrupo.length, 2);
+  for (const a of delGrupo) assert.match(a.texto, /<code>a-b-2027-02-01<\/code>/);
 });
