@@ -80,7 +80,9 @@
       "2027-02-18"
     ]
   },
-  "panel": {},
+  "panel": {
+    "veces": 1
+  },
   "sinPrecio": {},
   "sueltas": []
 }
